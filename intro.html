@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>카드로 이어온 13년</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+<style>
+  :root{
+    --bg:#ffffff;
+    --bg-alt:#f7f7fb;
+    --ink:#1b1f3b;
+    --ink-soft:#6b7280;
+    --mint:#8fd9c0;
+    --mint-deep:#4fb69a;
+    --coral:#ffc1a6;
+    --lavender:#c9bef2;
+    --line:#e7e7ee;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{
+    margin:0; padding:0; height:100%; width:100%; overflow:hidden;
+    background:var(--bg); color:var(--ink);
+    font-family:'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+
+  #stage{
+    position:relative; width:100vw; height:100vh;
+    cursor:pointer;
+  }
+
+  .slide{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column; align-items:flex-start; justify-content:center;
+    padding: 8vh 10vw;
+    opacity:0; transform:translateX(40px);
+    transition: opacity .55s cubic-bezier(.22,.61,.36,1), transform .55s cubic-bezier(.22,.61,.36,1);
+    pointer-events:none;
+  }
+  .slide.active{
+    opacity:1; transform:translateX(0);
+    pointer-events:auto;
+  }
+  .slide.prev{
+    opacity:0; transform:translateX(-40px);
+  }
+
+  .chip{
+    width:34px; height:24px; border-radius:5px;
+    background: linear-gradient(135deg, var(--mint), var(--mint-deep));
+    position:relative; margin-bottom:22px; flex-shrink:0;
+  }
+  .chip::before{
+    content:""; position:absolute; inset:4px;
+    border:1px solid rgba(255,255,255,.55); border-radius:2px;
+  }
+  .chip::after{
+    content:""; position:absolute; top:50%; left:4px; right:4px; height:1px;
+    background:rgba(255,255,255,.55);
+  }
+
+  .eyebrow{
+    font-size:13px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--ink-soft); margin-bottom:10px; font-weight:500;
+  }
+  h1{
+    font-size:clamp(30px, 5vw, 58px); line-height:1.15; font-weight:800;
+    margin:0 0 20px 0; letter-spacing:-0.01em; max-width:16ch;
+  }
+  .stripe{
+    width:64px; height:4px; border-radius:2px;
+    background: linear-gradient(90deg, var(--mint), var(--lavender));
+    margin: 4px 0 26px 0;
+  }
+  .body-text{
+    font-size:clamp(16px, 1.7vw, 20px); color:var(--ink-soft); line-height:1.6;
+    max-width:44ch; margin:0 0 8px 0; font-weight:400;
+  }
+  ul.points{
+    list-style:none; padding:0; margin:6px 0 0 0;
+    display:flex; flex-direction:column; gap:14px;
+  }
+  ul.points li{
+    font-size:clamp(16px, 1.6vw, 19px); color:var(--ink);
+    padding-left:22px; position:relative; font-weight:500;
+    max-width:46ch; line-height:1.5;
+  }
+  ul.points li::before{
+    content:""; position:absolute; left:0; top:9px;
+    width:8px; height:8px; border-radius:50%;
+    background:var(--coral);
+  }
+  .tag-row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:22px; }
+  .tag{
+    font-size:13px; padding:7px 14px; border-radius:100px;
+    background:var(--bg-alt); border:1px solid var(--line); color:var(--ink-soft);
+    font-weight:500;
+  }
+
+  /* timeline slide */
+  .tl{ display:flex; align-items:flex-start; gap:0; width:100%; max-width:900px; margin-top:12px; }
+  .tl-item{ flex:1; display:flex; flex-direction:column; align-items:center; text-align:center; position:relative; }
+  .tl-line{ position:absolute; top:6px; left:-50%; width:100%; height:2px; background:var(--line); z-index:0;}
+  .tl-item:first-child .tl-line{ display:none; }
+  .tl-dot{ width:12px; height:12px; border-radius:50%; background:var(--mint-deep); margin-bottom:14px; z-index:1; }
+  .tl-year{ font-size:13px; color:var(--ink-soft); margin-bottom:6px; }
+  .tl-label{ font-size:14px; font-weight:600; max-width:11ch; }
+
+  /* closing slide accent */
+  .book-tag{
+    display:inline-flex; align-items:center; gap:10px;
+    padding:10px 18px; border-radius:12px; background:var(--bg-alt);
+    border:1px solid var(--line); margin-bottom:24px; font-weight:600; font-size:15px;
+  }
+  .quote{
+    font-size:clamp(20px, 2.4vw, 28px); font-weight:700; line-height:1.45;
+    max-width:18ch; color:var(--ink);
+  }
+  .callout{
+    display:inline-block; padding:12px 20px; border-radius:12px;
+    background:var(--bg-alt); border:1px solid var(--line);
+    font-weight:700; font-size:clamp(16px,1.8vw,20px); margin-top:22px;
+    color:var(--ink);
+  }
+  .flow{ display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-top:6px; }
+  .flow-node{
+    font-size:14px; font-weight:600; padding:8px 14px; border-radius:8px;
+    background:var(--bg-alt); border:1px solid var(--line); white-space:nowrap;
+  }
+  .flow-arrow{ color:var(--ink-soft); font-size:15px; }
+
+  /* nav ui */
+  #counter{
+    position:fixed; top:28px; right:34px; font-size:13px; color:var(--ink-soft);
+    letter-spacing:.05em; z-index:20;
+  }
+  #dots{
+    position:fixed; bottom:26px; left:50%; transform:translateX(-50%);
+    display:flex; gap:9px; z-index:20;
+  }
+  .dot{
+    width:7px; height:7px; border-radius:50%; background:var(--line);
+    transition: all .3s ease; cursor:pointer;
+  }
+  .dot.active{ background:var(--mint-deep); width:20px; border-radius:4px; }
+
+  .arrow-hint{
+    position:fixed; bottom:26px; font-size:12px; color:var(--ink-soft);
+    opacity:.6; letter-spacing:.05em; z-index:20;
+  }
+  #hint-left{ left:34px; }
+  #hint-right{ right:34px; }
+
+  @media (max-width:640px){
+    .slide{ padding:10vh 7vw; }
+    .tl-label{ max-width:9ch; font-size:12px;}
+    #hint-left, #hint-right{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="stage">
+
+  <div class="slide" data-i="0">
+    <div class="chip"></div>
+    <div class="eyebrow">KB IT's Your Life · 멘토 소개</div>
+    <h1>카드로 이어온<br>13년</h1>
+    <div class="stripe"></div>
+    <p class="body-text">김정의 · 케이뱅크 카드시스템 백엔드 개발자</p>
+  </div>
+
+  <div class="slide" data-i="1">
+    <div class="eyebrow mono">Card Processing</div>
+    <h1>보이지 않는<br>돈의 흐름</h1>
+    <div class="stripe"></div>
+    <p class="body-text">카드 신청 → 결제 → 출금. 단순해 보이지만<br>그 뒤에서 움직이는 프로세스는 훨씬 큽니다.</p>
+    <div class="flow">
+      <span class="flow-node">💳 카드 신청</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node">🏪 결제</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node">🏦 출금</span>
+    </div>
+    <div class="tag-row">
+      <span class="tag">🔔 결제 알림</span>
+      <span class="tag">🚌 교통카드</span>
+      <span class="tag">💰 캐시백</span>
+    </div>
+  </div>
+
+  <div class="slide" data-i="2">
+    <div class="eyebrow mono">우리가 매일 쓰는 카드</div>
+    <h1>케이뱅크는 BC카드,<br>카카오뱅크는 KB카드</h1>
+    <div class="stripe"></div>
+    <p class="body-text">카드 시스템을 직접 구축하는 대신, 이미 만들어진<br>카드사 시스템을 빌려 쓰고 이용수수료를 지급합니다.</p>
+    <ul class="points">
+      <li>케이뱅크 → BC카드 시스템</li>
+      <li>카카오뱅크 → KB카드 시스템</li>
+      <li>토스뱅크 → 하나카드 시스템</li>
+    </ul>
+  </div>
+
+  <div class="slide" data-i="3">
+    <div class="eyebrow">Career Timeline</div>
+    <h1>한눈에 보는 여정</h1>
+    <div class="tl">
+      <div class="tl-item"><div class="tl-line"></div><div class="tl-dot"></div><div class="tl-year mono">2014</div><div class="tl-label">SI 회사 입사</div></div>
+      <div class="tl-item"><div class="tl-line"></div><div class="tl-dot"></div><div class="tl-year mono">2016</div><div class="tl-label">케이뱅크 합류</div></div>
+      <div class="tl-item"><div class="tl-line"></div><div class="tl-dot"></div><div class="tl-year mono">2017</div><div class="tl-label">대고객 오픈</div></div>
+      <div class="tl-item"><div class="tl-line"></div><div class="tl-dot"></div><div class="tl-year mono">2020</div><div class="tl-label">매입·정산 전문화</div></div>
+      <div class="tl-item"><div class="tl-line"></div><div class="tl-dot"></div><div class="tl-year mono">현재</div><div class="tl-label">회원관리 · 규제대응</div></div>
+    </div>
+  </div>
+
+  <div class="slide" data-i="4">
+    <div class="eyebrow mono">2014 – 2016 · SI 회사</div>
+    <h1>카드 시스템의<br>첫걸음</h1>
+    <div class="stripe"></div>
+    <p class="body-text">금융 SI 현장에서 카드 시스템의 기본기를 다진 시간</p>
+    <ul class="points">
+      <li>금융 SI 프로젝트로 커리어 시작</li>
+      <li>BC카드 · 새마을금고 카드 시스템 개발</li>
+      <li>증권사 연계 카드 상품 출시 (교보문고, 유진투자증권 등)</li>
+    </ul>
+  </div>
+
+  <div class="slide" data-i="5">
+    <div class="eyebrow mono">2016 – 2017 · 케이뱅크</div>
+    <h1>인터넷은행 1호,<br>24년 만의 오픈</h1>
+    <div class="stripe"></div>
+    <p class="body-text">체크카드 시스템을 처음부터 끝까지 책임진 시간</p>
+    <ul class="points">
+      <li>체크카드 시스템 나홀로 서기</li>
+      <li>회원 · 승인 · 매입 · 정산 전 프로세스 개발</li>
+      <li>대고객 서비스 오픈, 카드 메인 프로세스 운영 시작</li>
+    </ul>
+  </div>
+
+  <div class="slide" data-i="6">
+    <div class="eyebrow mono">2017 – 2019 · 성장기</div>
+    <h1>제휴로<br>넓어진 카드</h1>
+    <div class="stripe"></div>
+    <p class="body-text">제휴사와 함께 카드의 쓸모를 넓혀간 시간</p>
+    <ul class="points">
+      <li>네이버페이 디자인카드 · 후불교통 · VISA 브랜드 출시</li>
+      <li>KT 멤버십 더블혜택, 통신사 제휴 상품</li>
+      <li>복지카드, 해피포인트 등 신상품 확장</li>
+    </ul>
+  </div>
+
+  <div class="slide" data-i="7">
+    <div class="eyebrow mono">2020 – 2021 · 전문화</div>
+    <h1>매입 · 정산<br>전문가로</h1>
+    <div class="stripe"></div>
+    <p class="body-text">숫자와 프로세스에 깊이 파고든 시간</p>
+    <ul class="points">
+      <li>국내외 가맹점 대금 정산, 해외 차지백 처리</li>
+      <li>업무대행수수료 대사로 비용 절감 추진</li>
+      <li>카드 매출별 회계 계정 관리</li>
+    </ul>
+  </div>
+
+  <div class="slide" data-i="8">
+    <div class="eyebrow mono">2021 – 현재</div>
+    <h1>회원관리와<br>규제대응의 최전선</h1>
+    <div class="stripe"></div>
+    <p class="body-text">회원 데이터와 규제 사이에서 균형을 잡는 시간</p>
+    <ul class="points">
+      <li>체크 · 선불 · 법인카드 회원관리</li>
+      <li>마이키즈, 사장님통장 제휴신용카드 대응</li>
+      <li>CI 분리보관 등 금융 규제 대응 개발</li>
+    </ul>
+  </div>
+
+  <div class="slide" data-i="9">
+    <div class="eyebrow">팀 프로젝트 팁</div>
+    <h1>결국 남기는 게<br>제일 좋다</h1>
+    <div class="stripe"></div>
+    <p class="body-text">주석, 커밋 이력, 요건 정의, 이슈 트래킹 —<br>기록하는 습관이 곧 실력입니다.</p>
+    <ul class="points">
+      <li>컨플루언스로 요건과 이슈를 남기고 공유하기</li>
+      <li>커밋 이력에 맥락을 담아 남기기</li>
+      <li>코드에는 '왜'를 설명하는 주석 남기기</li>
+    </ul>
+    <div class="callout">"내 기억을 믿을 수 없는 순간이 온다"</div>
+  </div>
+
+  <div class="slide" data-i="10">
+    <div class="eyebrow">후배에게</div>
+    <h1>더 배우고<br>싶다면</h1>
+    <div class="stripe"></div>
+    <p class="body-text">보수적인 금융권 개발자라는 틀 안에서<br>기술적 한계가 있다고 스스로 갇혀있었습니다.</p>
+    <div class="callout">한계를 만든 건 결국 나였다</div>
+    <div class="tag-row">
+      <span class="tag">강의 수강</span>
+      <span class="tag">LLM 학습</span>
+      <span class="tag">자격증 도전</span>
+      <span class="tag">부의 인문학</span>
+      <span class="tag">Project Hail Mary</span>
+    </div>
+  </div>
+
+  <div class="slide" data-i="11">
+    <div class="eyebrow">Closing</div>
+    <div class="book-tag">📕 레버리지 · 롭 무어</div>
+    <p class="quote">내가 레버리지 당하고 있다고<br>느꼈던 순간이 있었습니다</p>
+    <div class="stripe"></div>
+    <p class="body-text">시간을 아는 사람이 결국 자유로워진다는 걸 배웠고,<br>이 시간이 여러분과 저 서로에게 레버리지가 되기를 바랍니다.<br><br>감사합니다.</p>
+  </div>
+
+</div>
+
+<div id="counter" class="mono">01/12</div>
+<div id="dots"></div>
+<div class="arrow-hint" id="hint-left">← PREV</div>
+<div class="arrow-hint" id="hint-right">NEXT →</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = 0;
+
+  const dotsWrap = document.getElementById('dots');
+  slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot';
+    d.addEventListener('click', (e) => { e.stopPropagation(); go(i); });
+    dotsWrap.appendChild(d);
+  });
+  const dots = document.querySelectorAll('.dot');
+  const counter = document.getElementById('counter');
+
+  function render(){
+    slides.forEach((s, i) => {
+      s.classList.remove('active','prev');
+      if(i === current) s.classList.add('active');
+      else if(i < current) s.classList.add('prev');
+    });
+    dots.forEach((d,i) => d.classList.toggle('active', i === current));
+    counter.textContent = String(current+1).padStart(2,'0') + '/' + String(total).padStart(2,'0');
+  }
+
+  function go(i){
+    current = Math.max(0, Math.min(total-1, i));
+    render();
+  }
+  function next(){ if(current < total-1) go(current+1); }
+  function prevSlide(){ if(current > 0) go(current-1); }
+
+  document.getElementById('stage').addEventListener('click', (e) => {
+    const w = window.innerWidth;
+    if(e.clientX > w/2) next(); else prevSlide();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'ArrowRight' || e.key === ' ') next();
+    if(e.key === 'ArrowLeft') prevSlide();
+  });
+
+  let touchX = null;
+  document.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; });
+  document.addEventListener('touchend', (e) => {
+    if(touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    if(Math.abs(dx) > 50){ dx < 0 ? next() : prevSlide(); }
+    touchX = null;
+  });
+
+  render();
+</script>
+
+</body>
+</html>
